@@ -1,7 +1,7 @@
 name: Remote Postgres Version
 
 on:
-  workflow_dispatch:  # Manual trigger
+  workflow_dispatch:
 
 jobs:
   check-version:
@@ -12,18 +12,18 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Install PostgreSQL client
-      uses: harmon758/postgresql-client@v1
-      with:
-        postgresql-version: 16  # Match your server version
-        
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y postgresql-client-16  # Or postgresql-client for default version
+    
     - name: Print Remote Postgres Version
       env:
         PGPASSWORD: ${{ secrets.DB_PASSWORD }}
         PGHOST: ${{ secrets.DB_HOST }}
-        PGPORT: ${{ secrets.DB_PORT }}  # Default 5432
+        PGPORT: ${{ secrets.DB_PORT }}
         PGUSER: ${{ secrets.DB_USERNAME }}
         PGDATABASE: ${{ secrets.DB_NAME }}
       run: |
-        psql --version  # Client version
-        psql -c "SELECT version();"  # Full server version[web:30]
-        psql -c "SHOW server_version;"  # Short server version
+        psql --version
+        psql -c "SELECT version();"
+        psql -c "SHOW server_version;"
