@@ -1,4 +1,4 @@
-name: Print Postgres Version
+name: Remote Postgres Version
 
 on:
   workflow_dispatch:  # Manual trigger
@@ -7,31 +7,23 @@ jobs:
   check-version:
     runs-on: ubuntu-latest
     
-    services:
-      postgres:
-        image: postgres:16  # Your Postgres version
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: testdb
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-    
     steps:
     - name: Checkout
       uses: actions/checkout@v4
     
-    - name: Print Postgres Version
+    - name: Install PostgreSQL client
+      uses: harmon758/postgresql-client@v1
+      with:
+        postgresql-version: 16  # Match your server version
+        
+    - name: Print Remote Postgres Version
       env:
-        PGPASSWORD: postgres
-        PGHOST: localhost
-        PGPORT: 5432
-        PGUSER: postgres
-        PGDATABASE: testdb
+        PGPASSWORD: ${{ secrets.DB_PASSWORD }}
+        PGHOST: ${{ secrets.DB_HOST }}
+        PGPORT: ${{ secrets.DB_PORT }}  # Default 5432
+        PGUSER: ${{ secrets.DB_USERNAME }}
+        PGDATABASE: ${{ secrets.DB_NAME }}
       run: |
         psql --version  # Client version
-        psql -c "SELECT version();"  # Server version[web:30]
+        psql -c "SELECT version();"  # Full server version[web:30]
+        psql -c "SHOW server_version;"  # Short server version
